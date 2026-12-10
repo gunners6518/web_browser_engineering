@@ -11,7 +11,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ not started
 | Part | Ch | Title | Main text | Started | Finished | Exercises |
 |---|---|---|---|---|---|---|
 | 1. Loading Pages | 1 | Downloading Web Pages | ✅ | 2026-12-08 | 2026-12-08 | 0 / 9 |
-| | 2 | Drawing to the Screen | 🚧 (2.4 Scrolling) | 2026-12-10 | | 0 / 7 |
+| | 2 | Drawing to the Screen | ✅ | 2026-12-10 | 2026-12-10 | 0 / 7 |
 | | 3 | Formatting Text | ⬜ | | | – |
 | 2. Viewing Documents | 4 | Constructing an HTML Tree | ⬜ | | | – |
 | | 5 | Laying Out Pages | ⬜ | | | – |
@@ -61,6 +61,8 @@ Check off each exercise when solved, and note the date.
 - Ch.2: Drew the display list offset by `self.scroll`, scrolled down 100px with the ↓ key
 - Gotcha: on macOS the Tk window launched from a terminal may not get keyboard focus — click it (or `focus_force()`) before pressing ↓
 - Gotcha: `example.org` fits in one screen, so test scrolling with a long page like `https://browser.engineering/text.html`
+- Ch.2: Faster rendering — `draw()` skips characters above / below the visible window (viewport culling)
+- Ch.2: Read 2.6–2.7; main text of Ch.2 done (2.8 is exercises)
 
 ### 2026-12-08
 - Ch.1: Parsed URLs into scheme / host / port / path
