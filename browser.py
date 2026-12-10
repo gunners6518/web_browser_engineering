@@ -81,40 +81,70 @@ class URL:
         return content
 
 
-# HTML本文を表示する関数
-def show(body):
-    in_tag = False
+# HTML本文からテキストを抽出する関数
+def lex(body):
+    text = ""
+    in_tag = False # タグ内にいるかどうかのフラグ
     for c in body:
-        if c == "<":
-            # タグの開始
+        if c == '<':
             in_tag = True
-        elif c == ">":
-            # タグの終了
+        elif c == '>':
             in_tag = False
         elif not in_tag:
-            # タグの外の文字を出力
-            print(c, end="")
+            # タグ外の文字をテキストに追加
+            text += c
+    return text
 
 
 WIDTH, HEIGHT = 800, 600
-
+HSTEP, VSTEP = 13, 18 # 水平・垂直ステップ
+SCROLL_STEP = 100
 
 class Browser:
     def __init__(self):
         self.window = tkinter.Tk()
         self.canvas = tkinter.Canvas(self.window, width=WIDTH, height=HEIGHT)
         self.canvas.pack()
+        # スクロール位置を初期化
+        self.scroll = 0
+        # 下矢印キーにscrolldownをバインド（ウィンドウ作成時に1回だけ）
+        self.window.bind("<Down>", self.scrolldown)
 
     # URLからWebページを読み込み、表示する関数
     def load(self, url):
         body = url.request()
-        show(body)
-        # 長方形を描画 (左上: 10, 20, 右下: 400, 300)
-        self.canvas.create_rectangle(10, 20, 400, 300)
-        # 円を描画 (左上: 100, 100, 右下: 150, 150)
-        self.canvas.create_oval(100, 100, 150, 150)
-        # テキストを描画 (位置: 200, 150)
-        self.canvas.create_text(200, 150, text="Hi!")
+        text = lex(body)
+        # テキストをレイアウトしてディスプレイリストを取得
+        self.display_list = layout(text)
+        # ディスプレイリストを描画
+        self.draw()
+
+    # ディスプレイリスト display listに基づいてキャンバスに描画するメソッド
+    def draw(self):
+        # 描画前にキャンバスをクリア
+        self.canvas.delete("all")
+        for x, y, c in self.display_list:
+            # スクロール位置を考慮して文字を描画
+            self.canvas.create_text(x, y - self.scroll, text=c)
+
+    # 下にスクロールするメソッド
+    def scrolldown(self, e):
+        self.scroll += SCROLL_STEP
+        self.draw() # 再描画
+
+
+# テキストのレイアウトを行い、ディスプレイリスト(display_list)を返す関数
+def layout(text):
+    display_list = []
+    cursor_x, cursor_y = HSTEP, VSTEP
+    for c in text:
+        # 文字とその座標をディスプレイリストに追加
+        display_list.append((cursor_x, cursor_y, c))
+        cursor_x += HSTEP
+        if cursor_x >= WIDTH - HSTEP:
+            cursor_y += VSTEP
+            cursor_x = HSTEP
+    return display_list
 
 
 if __name__ == "__main__":
