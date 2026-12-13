@@ -3,31 +3,6 @@ import ssl
 import tkinter
 import tkinter.font
 
-FONTS = {}
-
-
-def get_font(size, weight, style):
-    # フォントキャッシュからフォントを取得または作成する関数
-    key = (size, weight, style)
-    if key not in FONTS:
-        # キャッシュにない場合は新しいフォントを作成
-        font = tkinter.font.Font(size=size, weight=weight, slant=style)
-        # パフォーマンス向上のためのLabelオブジェクト（Tkinterの推奨）
-        label = tkinter.Label(font=font)
-        FONTS[key] = (font, label)
-    # キャッシュからフォントオブジェクトを返す
-    return FONTS[key][0]
-
-
-class Text:
-    def __init__(self, text):
-        self.text = text
-
-
-class Tag:
-    def __init__(self, tag):
-        self.tag = tag
-
 
 class URL:
     # コンストラクタ：URL文字列を受け取り、オブジェクトを初期化します
@@ -57,7 +32,7 @@ class URL:
 
     # Webページをリクエストするメソッド
     def request(self):
-        # TIP/IPソケットを作成します
+        # TCP/IPソケットを作成します
         s = socket.socket(
             family=socket.AF_INET,  # IPv4アドレスファミリー
             type=socket.SOCK_STREAM,  # ストリームソケットタイプ(TCP)
@@ -107,6 +82,16 @@ class URL:
         return content
 
 
+class Text:
+    def __init__(self, text):
+        self.text = text
+
+
+class Tag:
+    def __init__(self, tag):
+        self.tag = tag
+
+
 # HTML本文からテキストを抽出する関数
 def lex(body):
     out = []
@@ -133,47 +118,27 @@ def lex(body):
     return out
 
 
+FONTS = {}
+
+
+def get_font(size, weight, style):
+    # フォントキャッシュからフォントを取得または作成する関数
+    key = (size, weight, style)
+    if key not in FONTS:
+        # キャッシュにない場合は新しいフォントを作成
+        font = tkinter.font.Font(size=size, weight=weight, slant=style)
+        # パフォーマンス向上のためのLabelオブジェクト（Tkinterの推奨）
+        label = tkinter.Label(font=font)
+        FONTS[key] = (font, label)
+    # キャッシュからフォントオブジェクトを返す
+    return FONTS[key][0]
+
+
 WIDTH, HEIGHT = 800, 600
 HSTEP, VSTEP = 13, 18  # 水平・垂直ステップ
-SCROLL_STEP = 100
 
 
-class Browser:
-    def __init__(self):
-        self.window = tkinter.Tk()
-        self.canvas = tkinter.Canvas(self.window, width=WIDTH, height=HEIGHT)
-        self.canvas.pack()
-        # スクロール位置を初期化
-        self.scroll = 0
-        # 下矢印キーにscrolldownをバインド（ウィンドウ作成時に1回だけ）
-        self.window.bind("<Down>", self.scrolldown)
-
-    # URLからWebページを読み込み、表示する関数
-    def load(self, url):
-        body = url.request()
-        tokens = lex(body)
-        # テキストをレイアウトしてディスプレイリストを取得
-        self.display_list = Layout(tokens).display_list
-        # ディスプレイリストを描画
-        self.draw()
-
-    # ディスプレイリスト display listに基づいてキャンバスに描画するメソッド
-    def draw(self):
-        # 描画前にキャンバスをクリア
-        self.canvas.delete("all")
-
-        for x, y, word, font in self.display_list:
-            self.canvas.create_text(
-                x, y - self.scroll, text=word, font=font, anchor="nw"
-            )
-
-    # 下にスクロールするメソッド
-    def scrolldown(self, e):
-        self.scroll += SCROLL_STEP
-        self.draw()  # 再描画
-
-
-# テキストのレイアウトを行い、ディスプレイリスト(display_list)を返す関数
+# テキストのレイアウトを行い、ディスプレイリスト(display_list)を作るクラス
 class Layout:
     def __init__(self, tokens):
         self.display_list = []
@@ -186,27 +151,6 @@ class Layout:
         for tok in tokens:
             self.token(tok)  # 各トークンを処理
         self.flush()  # 最後に残った行をフラッシュ
-
-    def flush(self):
-        if not self.line:
-            return  # 行が空なら何もしない
-        # 行内の最大アセントを計算
-        max_ascent = max([font.metrics("ascent") for x, word, font in self.line])
-        # ベースラインのy座標を計算 (レディングを考慮)
-        baseline = self.cursor_y + 1.25 * max_ascent
-        # 各単語をベースラインに合わせて配置し、ディスプレイリストに追加
-        for x, word, font in self.line:
-            # ベースラインからアセント分だけ上に配置
-            y = baseline - font.metrics("ascent")
-            self.display_list.append((x, y, word, font))
-        # 行内の最大ディセントを計算
-        metrics = [font.metrics() for x, word, font in self.line]
-        max_descent = max([metric["descent"] for metric in metrics])
-        # 次の行のy座標を更新 (レディングを考慮)
-        self.cursor_y = baseline + 1.25 * max_descent
-        # xカーソルをリセットし、行バッファをクリア
-        self.cursor_x = HSTEP
-        self.line = []
 
     def token(self, tok):
         if isinstance(tok, Text):
@@ -235,6 +179,27 @@ class Layout:
             self.flush()  # </p>タグで行をフラッシュ
             self.cursor_y += VSTEP  # 段落間のスペースを追加
 
+    def flush(self):
+        if not self.line:
+            return  # 行が空なら何もしない
+        # 行内の最大アセントを計算
+        max_ascent = max([font.metrics("ascent") for x, word, font in self.line])
+        # ベースラインのy座標を計算 (レディングを考慮)
+        baseline = self.cursor_y + 1.25 * max_ascent
+        # 各単語をベースラインに合わせて配置し、ディスプレイリストに追加
+        for x, word, font in self.line:
+            # ベースラインからアセント分だけ上に配置
+            y = baseline - font.metrics("ascent")
+            self.display_list.append((x, y, word, font))
+        # 行内の最大ディセントを計算
+        metrics = [font.metrics() for x, word, font in self.line]
+        max_descent = max([metric["descent"] for metric in metrics])
+        # 次の行のy座標を更新 (レディングを考慮)
+        self.cursor_y = baseline + 1.25 * max_descent
+        # xカーソルをリセットし、行バッファをクリア
+        self.cursor_x = HSTEP
+        self.line = []
+
     def word(self, word):
         # get_fontを使用してフォント取得
         font = get_font(self.size, self.weight, self.style)
@@ -246,6 +211,50 @@ class Layout:
         self.line.append((self.cursor_x, word, font))
         # カーソルを単語の幅とスペース分だけ進める
         self.cursor_x += w + font.measure(" ")
+
+
+SCROLL_STEP = 100
+
+
+class Browser:
+    def __init__(self):
+        self.window = tkinter.Tk()
+        self.canvas = tkinter.Canvas(self.window, width=WIDTH, height=HEIGHT)
+        self.canvas.pack()
+        # スクロール位置を初期化
+        self.scroll = 0
+        # 下矢印キーにscrolldownをバインド（ウィンドウ作成時に1回だけ）
+        self.window.bind("<Down>", self.scrolldown)
+
+    # ディスプレイリスト display listに基づいてキャンバスに描画するメソッド
+    def draw(self):
+        # 描画前にキャンバスをクリア
+        self.canvas.delete("all")
+        for x, y, word, font in self.display_list:
+            # 画面下部より下の単語はスキップ
+            if y > self.scroll + HEIGHT:
+                continue
+            # 画面上部より上の単語はスキップ
+            if y + VSTEP < self.scroll:
+                continue
+            # スクロール位置を考慮して単語を描画
+            self.canvas.create_text(
+                x, y - self.scroll, text=word, font=font, anchor="nw"
+            )
+
+    # URLからWebページを読み込み、表示する関数
+    def load(self, url):
+        body = url.request()
+        tokens = lex(body)
+        # テキストをレイアウトしてディスプレイリストを取得
+        self.display_list = Layout(tokens).display_list
+        # ディスプレイリストを描画
+        self.draw()
+
+    # 下にスクロールするメソッド
+    def scrolldown(self, e):
+        self.scroll += SCROLL_STEP
+        self.draw()  # 再描画
 
 
 if __name__ == "__main__":

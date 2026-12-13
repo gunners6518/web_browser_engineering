@@ -12,7 +12,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ not started
 |---|---|---|---|---|---|---|
 | 1. Loading Pages | 1 | Downloading Web Pages | ✅ | 2026-12-08 | 2026-12-08 | 0 / 9 |
 | | 2 | Drawing to the Screen | ✅ | 2026-12-10 | 2026-12-10 | 0 / 7 |
-| | 3 | Formatting Text | 🚧 | 2026-12-13 | | 0 / 5 |
+| | 3 | Formatting Text | ✅ | 2026-12-13 | 2026-12-13 | 0 / 5 |
 | 2. Viewing Documents | 4 | Constructing an HTML Tree | ⬜ | | | – |
 | | 5 | Laying Out Pages | ⬜ | | | – |
 | | 6 | Applying Author Styles | ⬜ | | | – |
@@ -79,6 +79,9 @@ Check off each exercise when solved, and note the date.
 - Ch.3: Font caching — `get_font(size, weight, style)` keeps fonts in a `FONTS` dict and reuses them instead of creating a new `Font` per word
 - Ch.3: Each cached font is paired with a `tkinter.Label`, which makes Tk's font metrics faster
 - Ch.3: Read 3.7
+- Ch.3: Reordered `browser.py` to match the book's outline (URL → lex → get_font → Layout → Browser) and restored viewport culling in `draw()`
+- Ch.3: Added `test.html` (bold / italic / small / big / br / long paragraphs) for local testing
+- Ch.3: Read through 3.9; main text of Ch.3 done (3.10 is exercises)
 
 ### 2026-12-10
 - Ch.2: Opened a Tk window and drew shapes on a canvas
@@ -102,5 +105,5 @@ python3 browser.py https://example.org/
 
 # Local test server
 python3 -m http.server 8000 -d .
-python3 browser.py http://localhost:8000/
+python3 browser.py http://localhost:8000/test.html
 ```
