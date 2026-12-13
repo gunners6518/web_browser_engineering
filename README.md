@@ -70,6 +70,8 @@ Check off each exercise when solved, and note the date.
 - Ch.3: Display list is now `(x, y, word, font)`, drawn with `anchor="nw"`
 - Gotcha: creating a `tkinter.font.Font` before `tkinter.Tk()` crashes — fonts need a Tk root first
 - Ch.3: Read 3.1–3.4
+- Ch.3: Turned `layout` into a `Layout` class — `token()` handles tags, `word()` places each word, shared state lives on `self`
+- Ch.3: Read 3.5
 
 ### 2026-12-10
 - Ch.2: Opened a Tk window and drew shapes on a canvas

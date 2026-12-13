@@ -136,9 +136,9 @@ class Browser:
     # URLからWebページを読み込み、表示する関数
     def load(self, url):
         body = url.request()
-        text = lex(body)
+        tokens = lex(body)
         # テキストをレイアウトしてディスプレイリストを取得
-        self.display_list = layout(text)
+        self.display_list = Layout(tokens).display_list
         # ディスプレイリストを描画
         self.draw()
 
@@ -148,13 +148,6 @@ class Browser:
         self.canvas.delete("all")
 
         for x, y, word, font in self.display_list:
-            # 画面下部より下の単語はスキップ
-            if y > self.scroll + HEIGHT:
-                continue
-            # 画面上部より上の単語はスキップ
-            if y + VSTEP < self.scroll:
-                continue
-            # スクロール位置を考慮して単語を描画
             self.canvas.create_text(
                 x, y - self.scroll, text=word, font=font, anchor="nw"
             )
@@ -166,35 +159,54 @@ class Browser:
 
 
 # テキストのレイアウトを行い、ディスプレイリスト(display_list)を返す関数
-# display_list の要素は (x, y, 単語, フォント)
-def layout(tokens):
-    display_list = []
-    cursor_x, cursor_y = HSTEP, VSTEP
-    weight = "normal"  # 太さ: "normal" / "bold"
-    style = "roman"  # 傾き: "roman" / "italic"
+class Layout:
+    def __init__(self, tokens):
+        self.display_list = []
+        self.cursor_x = HSTEP
+        self.cursor_y = VSTEP
+        self.weight = "normal"
+        self.style = "roman"
+        self.size = 12
+        for tok in tokens:
+            self.token(tok)  # 各トークンを処理
 
-    for tok in tokens:
-        if isinstance(tok, Text):  # トークンがTextオブジェクトの場合
+    def token(self, tok):
+        if isinstance(tok, Text):
+            # Textトークンはwordメソッドで単語ごとに処理
             for word in tok.text.split():
-                font = tkinter.font.Font(size=16, weight=weight, slant=style)
-                w = font.measure(word)  # 単語の幅を測定
-                # 単語が右端を超える場合は改行
-                if cursor_x + w > WIDTH - HSTEP:
-                    cursor_y += font.metrics("linespace") * 1.25
-                    cursor_x = HSTEP  # x座標をリセット
-                # ディスプレイリストに単語・座標・フォントを追加
-                display_list.append((cursor_x, cursor_y, word, font))
-                # カーソルを単語の幅とスペース分だけ進める
-                cursor_x += w + font.measure(" ")
+                self.word(word)
         elif tok.tag == "i":
-            style = "italic"
+            self.style = "italic"
         elif tok.tag == "/i":
-            style = "roman"
+            self.style = "roman"
         elif tok.tag == "b":
-            weight = "bold"
+            self.weight = "bold"
         elif tok.tag == "/b":
-            weight = "normal"
-    return display_list
+            self.weight = "normal"
+        elif tok.tag == "small":
+            self.size -= 2
+        elif tok.tag == "/small":
+            self.size += 2
+        elif tok.tag == "big":
+            self.size += 4
+        elif tok.tag == "/big":
+            self.size -= 4
+
+    def word(self, word):
+        font = tkinter.font.Font(
+            size=self.size,
+            weight=self.weight,
+            slant=self.style,
+        )
+        w = font.measure(word)
+        # 単語が右端を超える場合は改行
+        if self.cursor_x + w > WIDTH - HSTEP:
+            self.cursor_y += font.metrics("linespace") * 1.25
+            self.cursor_x = HSTEP  # x座標をリセット
+        # ディスプレイリストに単語・座標・フォントを追加
+        self.display_list.append((self.cursor_x, self.cursor_y, word, font))
+        # カーソルを単語の幅とスペース分だけ進める
+        self.cursor_x += w + font.measure(" ")
 
 
 if __name__ == "__main__":
