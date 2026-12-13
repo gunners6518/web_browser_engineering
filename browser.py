@@ -3,6 +3,21 @@ import ssl
 import tkinter
 import tkinter.font
 
+FONTS = {}
+
+
+def get_font(size, weight, style):
+    # フォントキャッシュからフォントを取得または作成する関数
+    key = (size, weight, style)
+    if key not in FONTS:
+        # キャッシュにない場合は新しいフォントを作成
+        font = tkinter.font.Font(size=size, weight=weight, slant=style)
+        # パフォーマンス向上のためのLabelオブジェクト（Tkinterの推奨）
+        label = tkinter.Label(font=font)
+        FONTS[key] = (font, label)
+    # キャッシュからフォントオブジェクトを返す
+    return FONTS[key][0]
+
 
 class Text:
     def __init__(self, text):
@@ -221,11 +236,8 @@ class Layout:
             self.cursor_y += VSTEP  # 段落間のスペースを追加
 
     def word(self, word):
-        font = tkinter.font.Font(
-            size=self.size,
-            weight=self.weight,
-            slant=self.style,
-        )
+        # get_fontを使用してフォント取得
+        font = get_font(self.size, self.weight, self.style)
         w = font.measure(word)  # 単語の幅を測定
         # 単語が右端を超える場合は、今の行を確定させてから次の行へ
         if self.cursor_x + w > WIDTH - HSTEP:

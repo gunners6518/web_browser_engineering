@@ -76,6 +76,9 @@ Check off each exercise when solved, and note the date.
 - Ch.3: `<br>` flushes the line, `</p>` flushes and adds paragraph spacing
 - Gotcha: if `word()` also appends to `display_list`, every word is drawn twice — only `flush()` should append
 - Ch.3: Read 3.6
+- Ch.3: Font caching — `get_font(size, weight, style)` keeps fonts in a `FONTS` dict and reuses them instead of creating a new `Font` per word
+- Ch.3: Each cached font is paired with a `tkinter.Label`, which makes Tk's font metrics faster
+- Ch.3: Read 3.7
 
 ### 2026-12-10
 - Ch.2: Opened a Tk window and drew shapes on a canvas
