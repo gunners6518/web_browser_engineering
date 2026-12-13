@@ -72,6 +72,10 @@ Check off each exercise when solved, and note the date.
 - Ch.3: Read 3.1–3.4
 - Ch.3: Turned `layout` into a `Layout` class — `token()` handles tags, `word()` places each word, shared state lives on `self`
 - Ch.3: Read 3.5
+- Ch.3: Text of different sizes — `word()` buffers `(x, word, font)` in `self.line`; `flush()` aligns the line on a shared baseline using max ascent / descent
+- Ch.3: `<br>` flushes the line, `</p>` flushes and adds paragraph spacing
+- Gotcha: if `word()` also appends to `display_list`, every word is drawn twice — only `flush()` should append
+- Ch.3: Read 3.6
 
 ### 2026-12-10
 - Ch.2: Opened a Tk window and drew shapes on a canvas
