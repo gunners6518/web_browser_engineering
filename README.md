@@ -12,7 +12,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ not started
 |---|---|---|---|---|---|---|
 | 1. Loading Pages | 1 | Downloading Web Pages | ✅ | 2026-12-08 | 2026-12-08 | 0 / 9 |
 | | 2 | Drawing to the Screen | ✅ | 2026-12-10 | 2026-12-10 | 0 / 7 |
-| | 3 | Formatting Text | ⬜ | | | – |
+| | 3 | Formatting Text | 🚧 | 2026-12-13 | | 0 / 5 |
 | 2. Viewing Documents | 4 | Constructing an HTML Tree | ⬜ | | | – |
 | | 5 | Laying Out Pages | ⬜ | | | – |
 | | 6 | Applying Author Styles | ⬜ | | | – |
@@ -53,7 +53,23 @@ Check off each exercise when solved, and note the date.
 - [ ] 2-6 about:blank
 - [ ] 2-7 Alternate text direction
 
+### Ch.3 Formatting Text
+
+- [ ] 3-1 Centered text
+- [ ] 3-2 Superscripts
+- [ ] 3-3 Soft hyphens
+- [ ] 3-4 Small caps
+- [ ] 3-5 Preformatted text
+
 ## Daily Log
+
+### 2026-12-13
+- Ch.3: Lay out text word by word, measuring each word with `tkinter.font.Font.measure`
+- Ch.3: Line height comes from `font.metrics("linespace") * 1.25` instead of a fixed `VSTEP`
+- Ch.3: `lex` now returns `Text` / `Tag` tokens; `<b>` / `<i>` switch font weight and slant
+- Ch.3: Display list is now `(x, y, word, font)`, drawn with `anchor="nw"`
+- Gotcha: creating a `tkinter.font.Font` before `tkinter.Tk()` crashes — fonts need a Tk root first
+- Ch.3: Read 3.1–3.4
 
 ### 2026-12-10
 - Ch.2: Opened a Tk window and drew shapes on a canvas

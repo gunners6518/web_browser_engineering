@@ -1,6 +1,17 @@
 import socket
 import ssl
 import tkinter
+import tkinter.font
+
+
+class Text:
+    def __init__(self, text):
+        self.text = text
+
+
+class Tag:
+    def __init__(self, tag):
+        self.tag = tag
 
 
 class URL:
@@ -83,22 +94,34 @@ class URL:
 
 # HTML本文からテキストを抽出する関数
 def lex(body):
-    text = ""
-    in_tag = False # タグ内にいるかどうかのフラグ
+    out = []
+    buffer = ""  # テキストまたはタグの内容を一時的に保持
+    in_tag = False  # タグ内にいるかどうかのフラグ
     for c in body:
-        if c == '<':
+        if c == "<":
             in_tag = True
-        elif c == '>':
+            # バッファにテキストがあればTextオブジェクトとして追加
+            if buffer:
+                out.append(Text(buffer))
+            buffer = ""  # バッファをクリア
+        elif c == ">":
             in_tag = False
-        elif not in_tag:
-            # タグ外の文字をテキストに追加
-            text += c
-    return text
+            # バッファの内容をtagオブジェクトとして追加
+            out.append(Tag(buffer))
+            buffer = ""  # バッファをクリア
+        else:
+            # 文字をバッファに追加
+            buffer += c
+    # ループ終了後、タグ外でバッファにテキストが残っていれば追加
+    if not in_tag and buffer:
+        out.append(Text(buffer))
+    return out
 
 
 WIDTH, HEIGHT = 800, 600
-HSTEP, VSTEP = 13, 18 # 水平・垂直ステップ
+HSTEP, VSTEP = 13, 18  # 水平・垂直ステップ
 SCROLL_STEP = 100
+
 
 class Browser:
     def __init__(self):
@@ -123,31 +146,54 @@ class Browser:
     def draw(self):
         # 描画前にキャンバスをクリア
         self.canvas.delete("all")
-        for x, y, c in self.display_list:
-            # 画面下部より下の文字はスキップ
-            if y > self.scroll + HEIGHT: continue
-            # 画面上部より上の文字はスキップ
-            if y + VSTEP < self.scroll: continue
-            # スクロール位置を考慮して文字を描画
-            self.canvas.create_text(x, y - self.scroll, text=c)
+
+        for x, y, word, font in self.display_list:
+            # 画面下部より下の単語はスキップ
+            if y > self.scroll + HEIGHT:
+                continue
+            # 画面上部より上の単語はスキップ
+            if y + VSTEP < self.scroll:
+                continue
+            # スクロール位置を考慮して単語を描画
+            self.canvas.create_text(
+                x, y - self.scroll, text=word, font=font, anchor="nw"
+            )
 
     # 下にスクロールするメソッド
     def scrolldown(self, e):
         self.scroll += SCROLL_STEP
-        self.draw() # 再描画
+        self.draw()  # 再描画
 
 
 # テキストのレイアウトを行い、ディスプレイリスト(display_list)を返す関数
-def layout(text):
+# display_list の要素は (x, y, 単語, フォント)
+def layout(tokens):
     display_list = []
     cursor_x, cursor_y = HSTEP, VSTEP
-    for c in text:
-        # 文字とその座標をディスプレイリストに追加
-        display_list.append((cursor_x, cursor_y, c))
-        cursor_x += HSTEP
-        if cursor_x >= WIDTH - HSTEP:
-            cursor_y += VSTEP
-            cursor_x = HSTEP
+    weight = "normal"  # 太さ: "normal" / "bold"
+    style = "roman"  # 傾き: "roman" / "italic"
+
+    for tok in tokens:
+        if isinstance(tok, Text):  # トークンがTextオブジェクトの場合
+            for word in tok.text.split():
+                font = tkinter.font.Font(size=16, weight=weight, slant=style)
+                w = font.measure(word)  # 単語の幅を測定
+                # 単語が右端を超える場合は改行
+                if cursor_x + w > WIDTH - HSTEP:
+                    cursor_y += font.metrics("linespace") * 1.25
+                    cursor_x = HSTEP  # x座標をリセット
+                # ディスプレイリストに単語・座標・フォントを追加
+                display_list.append((cursor_x, cursor_y, word, font))
+                # カーソルを単語の幅とスペース分だけ進める
+                cursor_x += w + font.measure(" ")
+        elif tok.tag == "i":
+            style = "italic"
+        elif tok.tag == "/i":
+            style = "roman"
+        elif tok.tag == "b":
+            weight = "bold"
+        elif tok.tag == "/b":
+            weight = "normal"
     return display_list
 
 
